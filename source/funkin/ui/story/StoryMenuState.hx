@@ -38,6 +38,7 @@ class StoryMenuState extends MusicBeatState
   var currentDifficultyId:String = 'normal';
 
   var currentLevelId:String = 'tutorial';
+  var currentPackId:String = 'vanilla';
   var currentLevel:Level;
   var isLevelUnlocked:Bool;
   var currentLevelTitle:LevelTitle;
@@ -98,9 +99,24 @@ class StoryMenuState extends MusicBeatState
   var rightDifficultyArrow:FlxSprite;
 
   /**
+   * The left arrow of the difficulty selector.
+   */
+  var leftPackArrow:FlxSprite;
+
+  /**
+   * The right arrow of the difficulty selector.
+   */
+  var rightPackArrow:FlxSprite;
+
+  /**
    * The text of the difficulty selector.
    */
   var difficultySprite:FlxSprite;
+
+  /**
+   * The text of the difficulty selector.
+   */
+  var storyPackSprite:FlxSprite;
 
   /**
    * List of available level IDs.
@@ -109,8 +125,11 @@ class StoryMenuState extends MusicBeatState
 
   var difficultySprites:Map<String, FlxSprite>;
 
+  var storyPackSprites:Map<String, FlxSprite>;
+
   var stickerSubState:StickerSubState;
 
+  static var rememberedPackId:Null<String> = Constants.DEFAULT_STORY_PACK;
   static var rememberedLevelId:Null<String> = null;
   static var rememberedDifficulty:Null<String> = Constants.DEFAULT_DIFFICULTY;
 
@@ -128,7 +147,7 @@ class StoryMenuState extends MusicBeatState
   {
     super.create();
 
-    levelList = LevelRegistry.instance.listSortedLevelIds();
+    levelList = LevelRegistry.instance.listSortedLevelIds(rememberedPackId);
     levelList = levelList.filter(function(id) {
       var levelData = LevelRegistry.instance.fetchEntry(id);
       if (levelData == null) return false;
@@ -138,6 +157,7 @@ class StoryMenuState extends MusicBeatState
     if (levelList.length == 0) levelList = ['tutorial']; // Make sure there's at least one level to display.
 
     difficultySprites = new Map<String, FlxSprite>();
+    storyPackSprites = new Map<String, FlxSprite>();
 
     transIn = FlxTransitionableState.defaultTransIn;
     transOut = FlxTransitionableState.defaultTransOut;
@@ -215,9 +235,29 @@ class StoryMenuState extends MusicBeatState
 
     add(difficultySprite);
 
+    leftPackArrow = new FlxSprite(FlxG.width - (useNotch ? (FullScreenScaleMode.gameNotchSize.x) + 410 : 410), 600);
+    leftPackArrow.frames = Paths.getSparrowAtlas('storymenu/ui/arrows');
+    leftPackArrow.animation.addByPrefix('idle', 'leftIdle0');
+    leftPackArrow.animation.addByPrefix('press', 'leftConfirm0');
+    leftPackArrow.animation.play('idle');
+    add(leftPackArrow);
+
+    buildStoryPackSprite(Constants.DEFAULT_STORY_PACK);
+    buildStoryPackSprite();
+
+    rightPackArrow = new FlxSprite(FlxG.width - (useNotch ? FullScreenScaleMode.gameNotchSize.x * 1.5 : 35), leftPackArrow.y);
+    rightPackArrow.frames = leftPackArrow.frames;
+    rightPackArrow.animation.addByPrefix('idle', 'rightIdle0');
+    rightPackArrow.animation.addByPrefix('press', 'rightConfirm0');
+    rightPackArrow.animation.play('idle');
+    add(rightPackArrow);
+
+    add(storyPackSprite);
+
     updateText();
     changeDifficulty();
     changeLevel();
+    changePack();
     refresh();
 
     #if FEATURE_DISCORD_RPC
@@ -244,6 +284,10 @@ class StoryMenuState extends MusicBeatState
     {
       currentDifficultyId = rememberedDifficulty;
     }
+    if (rememberedPackId != null)
+    {
+      currentPackId = rememberedPackId;
+    }
   }
 
   function playMenuMusic():Void
@@ -262,6 +306,14 @@ class StoryMenuState extends MusicBeatState
     currentLevel = LevelRegistry.instance.fetchEntry(currentLevelId);
     if (currentLevel == null) throw 'Could not fetch data for level: ${currentLevelId}';
     isLevelUnlocked = currentLevel == null ? false : currentLevel.isUnlocked();
+  }
+
+  function updateVisibleTitles():Void
+  {
+    levelTitles.clear();
+    levelList = LevelRegistry.instance.listSortedLevelIds(currentPackId);
+
+    buildLevelTitles();
   }
 
   function buildDifficultySprite(?diff:String):Void
@@ -296,6 +348,40 @@ class StoryMenuState extends MusicBeatState
     FlxTween.tween(difficultySprite, {y: targetY, alpha: 1}, 0.07);
 
     add(difficultySprite);
+  }
+
+  function buildStoryPackSprite(?pack:String):Void
+  {
+    if (pack == null) pack = currentPackId;
+    remove(storyPackSprite);
+    storyPackSprite = storyPackSprites.get(pack);
+    if (storyPackSprite == null)
+    {
+      storyPackSprite = new FlxSprite(leftPackArrow.x + leftPackArrow.width + 10, leftPackArrow.y);
+
+      if (Assets.exists(Paths.file('images/storymenu/packs/${pack}.xml')))
+      {
+        storyPackSprite.frames = Paths.getSparrowAtlas('storymenu/packs/${pack}');
+        storyPackSprite.animation.addByPrefix('idle', 'idle0', 24, true);
+        if (Preferences.flashingLights) storyPackSprite.animation.play('idle');
+      }
+      else
+      {
+        storyPackSprite.loadGraphic(Paths.image('storymenu/packs/${pack}'));
+      }
+
+      storyPackSprites.set(pack, storyPackSprite);
+
+      storyPackSprite.x += (storyPackSprites.get(Constants.DEFAULT_STORY_PACK).width - storyPackSprite.width) / 2;
+    }
+    storyPackSprite.alpha = 0;
+
+    storyPackSprite.y = leftPackArrow.y - 35;
+    var targetY:Float = leftPackArrow.y;
+    targetY -= (storyPackSprite.height - storyPackSprites.get(Constants.DEFAULT_STORY_PACK).height) / 2;
+    FlxTween.tween(storyPackSprite, {y: targetY, alpha: 1}, 0.07);
+
+    add(storyPackSprite);
   }
 
   function buildLevelTitles():Void
@@ -372,6 +458,16 @@ class StoryMenuState extends MusicBeatState
           changeDifficulty(0);
         }
 
+        if (controls.STORYMODE_CHANGE_PACK_LEFT)
+        {
+          changePack(-1);
+        }
+
+        if (controls.STORYMODE_CHANGE_PACK_RIGHT)
+        {
+          changePack(1);
+        }
+
         #if !html5
         if (FlxG.mouse.wheel != 0)
         {
@@ -429,6 +525,23 @@ class StoryMenuState extends MusicBeatState
         else
         {
           leftDifficultyArrow.animation.play('idle');
+        }
+        if (controls.STORYMODE_CHANGE_PACK_RIGHT #if FEATURE_TOUCH_CONTROLS || TouchUtil.overlaps(rightPackArrow) #end)
+        {
+          rightPackArrow.animation.play('press');
+        }
+        else
+        {
+          rightPackArrow.animation.play('idle');
+        }
+
+        if (controls.STORYMODE_CHANGE_PACK_LEFT #if FEATURE_TOUCH_CONTROLS || TouchUtil.overlaps(leftPackArrow) #end)
+        {
+          leftPackArrow.animation.play('press');
+        }
+        else
+        {
+          leftPackArrow.animation.play('idle');
         }
       }
 
@@ -551,6 +664,32 @@ class StoryMenuState extends MusicBeatState
 
     updateText();
     refresh();
+  }
+
+  function changePack(change:Int = 0):Void
+  {
+    var storyPackList:Array<String> = Constants.DEFAULT_STORY_PACK_LIST;
+    var currentIndex:Int = storyPackList.indexOf(currentPackId);
+
+    currentIndex += change;
+
+    if (currentIndex < 0) currentIndex = storyPackList.length - 1;
+    if (currentIndex >= storyPackList.length) currentIndex = 0;
+
+    var hasChanged:Bool = currentPackId != storyPackList[currentIndex];
+    currentPackId = storyPackList[currentIndex];
+    rememberedPackId = currentPackId;
+
+    if (hasChanged)
+    {
+      buildStoryPackSprite();
+      FunkinSound.playOnce(Paths.sound('scrollMenu'), 0.4);
+      // Disable the funny music thing for now.
+      // funnyMusicThing();
+    }
+
+    updateVisibleTitles();
+    changeLevel(-9999);
   }
 
   final FADE_OUT_TIME:Float = 1.5;

@@ -884,7 +884,7 @@ class Project extends HXProject
 
     // Should be true on desktop, non-tester builds.
     // We don't want testers to accidentally leak songs to their Discord friends!
-    FEATURE_DISCORD_RPC.apply(this, isDesktop() && !FEATURE_DEBUG_FUNCTIONS.isEnabled(this));
+    FEATURE_DISCORD_RPC.apply(this, isDesktop()/* && !FEATURE_DEBUG_FUNCTIONS.isEnabled(this)*/); //nah thanks tho
 
     FEATURE_LOST_FOCUS_VOLUME.apply(this, isDesktop());
 
@@ -1495,6 +1495,8 @@ class Project extends HXProject
     addAssetPath("assets/week6", "assets/week6", "week6", ["*"], exclude, shouldEmbed, "assets");
     addAssetLibrary("week7", shouldEmbed, shouldPreload);
     addAssetPath("assets/week7", "assets/week7", "week7", ["*"], exclude, shouldEmbed, "assets");
+    addAssetLibrary("bonusweek", shouldEmbed, shouldPreload);
+    addAssetPath("assets/bonusweek", "assets/bonusweek", "bonusweek", ["*"], exclude, shouldEmbed, "assets");
     addAssetLibrary("weekend1", shouldEmbed, shouldPreload);
     addAssetPath("assets/weekend1", "assets/weekend1", "weekend1", ["*"], exclude, shouldEmbed, "assets");
     addAssetLibrary("sserafim", shouldEmbed, shouldPreload);

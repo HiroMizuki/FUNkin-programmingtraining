@@ -202,6 +202,16 @@ class Constants
   public static final DEFAULT_DIFFICULTY_LIST_FULL:Array<String> = ['easy', 'normal', 'hard', 'erect', 'nightmare', 'sg'];
 
   /**
+   * Default story pack for the Story Mode menu
+   */
+  public static final DEFAULT_STORY_PACK:String = 'vanilla';
+
+  /**
+   * List of all the story packs.
+   */
+  public static final DEFAULT_STORY_PACK_LIST:Array<String> = ['vanilla', 'whitty' /*, 'tricky', 'kapi', 'garcello', 'agoti', 'tabi'*/];
+
+  /**
    * Default player character for charts.
    */
   public static final DEFAULT_CHARACTER:String = 'bf';
@@ -261,7 +271,6 @@ class Constants
    * The default name for songs.
    */
   public static final DEFAULT_SONGNAME:String = 'Unknown';
-
   /**
    * The default artist for songs.
    */

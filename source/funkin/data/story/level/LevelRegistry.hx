@@ -27,22 +27,46 @@ class LevelRegistry extends BaseRegistry<Level, LevelData, LevelEntryParams> imp
    * A list of all the story weeks from the base game, in order.
    * @return Array<String>
    */
-  public function listBaseGameEntryIds():Array<String>
+  public function listBaseGameEntryIds(pack:String):Array<String>
   {
+    var daPack:Array<String> = [];
     // This MUST be hard-coded (overriding the auto-generated method)
     // because the auto-generated method spits out values in alphabetical order.
-    return [
-      'tutorial',
-      'week1',
-      'week2',
-      'week3',
-      'week4',
-      'week5',
-      'week6',
-      'week7',
-      'weekend1',
-      'sserafim'
-    ];
+    switch (pack)
+    {
+      case 'vanilla':
+        daPack = [
+          'tutorial',
+          'week1',
+          'week2',
+          'week3',
+          'week4',
+          'week5',
+          'week6',
+          'week7',
+          'weekend1',
+          'sserafim'
+        ];
+      case 'whitty':
+        daPack = ['bonusweek'];
+
+      case 'full-pack': // for freeplay
+        daPack = [
+          'tutorial',
+          'week1',
+          'week2',
+          'week3',
+          'week4',
+          'week5',
+          'week6',
+          'week7',
+          'weekend1',
+          'sserafim',
+          'bonusweek'
+        ];
+    }
+
+    return daPack;
   }
 
   /**
@@ -50,10 +74,10 @@ class LevelRegistry extends BaseRegistry<Level, LevelData, LevelEntryParams> imp
    * Modded levels are in alphabetical order at the end of the list.
    * @return Array<String>
    */
-  public function listSortedLevelIds():Array<String>
+  public function listSortedLevelIds(pack:String):Array<String>
   {
-    var result:Array<String> = listEntryIds();
-    result.sort(SortUtil.defaultsThenAlphabetically.bind(listBaseGameEntryIds()));
+    var result:Array<String> = listBaseGameEntryIds(pack);
+    result.sort(SortUtil.defaultsThenAlphabetically.bind(listBaseGameEntryIds(pack)));
     return result;
   }
 }

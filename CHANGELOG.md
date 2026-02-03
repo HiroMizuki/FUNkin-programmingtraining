@@ -1456,6 +1456,9 @@ The Pit Stop 1 update!
 
 
 
+
+
+-
 ## [0.3.0] - 2024-04-30
 The Weekend 1 update!
 
@@ -1477,10 +1480,10 @@ The Weekend 1 update!
 
 ### Changed
 
-- Completely refactored the game's input system for higher reliability and accuracy.
+- Completely refactored the game's input system for higher reliability and  6'  ' -'  -   '+.-' -
 - Reworked note rendering to massively reduce lag on larger charts.
 - Reworks to scoring and health gain.
-- Dedicated gamepad support with the ability to rebind buttons.
+- Dedicated gamepad support with the ability to rebind buttons.///
 - Improvements to video cutscenes and dialogue, allowing them to be easily skipped or restarted.
 - Updated Polymod by several major versions, allowing for fully dynamic asset replacement and support for scripted classes.
 - Completely refactored almost every part of the game's code for performance, stability, and extensibility.

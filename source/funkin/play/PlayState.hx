@@ -3,6 +3,8 @@ package funkin.play;
 import funkin.play.PauseSubState.PauseMode;
 import flixel.addons.transition.FlxTransitionableState;
 import flixel.addons.transition.Transition;
+import flixel.addons.display.shapes.FlxShapeCircle;
+import flixel.addons.display.FlxPieDial;
 import funkin.ui.FullScreenScaleMode;
 import flixel.FlxCamera;
 import flixel.FlxObject;
@@ -560,6 +562,8 @@ class PlayState extends MusicBeatSubState
    */
   public var healthBarBG:FunkinSprite;
 
+  public var pieBarBG:FlxShapeCircle;
+
   /**
    * The FlxText which displays the current score.
    */
@@ -586,6 +590,8 @@ class PlayState extends MusicBeatSubState
    * The bar which displays the song`s time duration/left.
    */
   public var timeBar:FlxBar;
+
+  public var pieBar:FlxPieDial;
 
   /**
    * The background image used for the time bar.
@@ -820,8 +826,11 @@ class PlayState extends MusicBeatSubState
 
     timeBarBG = FunkinSprite.create(0, 0, 'timeBar');
     timeBar = new FlxBar(0, 0, LEFT_TO_RIGHT, Std.int(timeBarBG.width - 8), Std.int(timeBarBG.height - 8), null, 0, 1);
-    timeText = new FlxText(0, 0, 0, '', 20);
-    timeTextName = new FlxText(0, 0, 0, '', 20);
+    timeText = new FlxText(0, 0, FlxG.width, '', 36);
+    timeTextName = new FlxText(0, 0, FlxG.width, '', 36);
+
+    pieBar = new FlxPieDial(0, 0, 40, FlxColor.WHITE, 500, CIRCLE, true);
+    pieBarBG = new FlxShapeCircle(0, 0, 50, {thickness: 4, color: FlxColor.GRAY}, FlxColor.TRANSPARENT);
 
     // Combo & Pop Up
     comboPopUps = new PopUpStuff(noteStyle);
@@ -2018,19 +2027,27 @@ class PlayState extends MusicBeatSubState
     timeBarBG.scrollFactor.set(0, 0);
     timeBarBG.zIndex = 803;
 
-    timeText.y = timeBarBG.y - 8;
-    timeText.x = timeBarBG.x + (timeBarBG.width / 2) - 32;
-    timeText.setFormat(Paths.font('vcr.ttf'), 32, FlxColor.WHITE, "center", FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
+    pieBarBG.x = FlxG.width - ((pieBar.width * 1.4) + FullScreenScaleMode.gameNotchSize.x) - 100;
+    pieBarBG.y = FlxG.height - (pieBar.height * 8.5);
+    pieBarBG.updateHitbox();
+
+    pieBar.x = pieBarBG.x + 10;
+    pieBar.y = pieBarBG.y + 10;
+    pieBar.amount = 0;
+    pieBar.scale.set(1.2, 1.2);
+    pieBar.replaceColor(FlxColor.BLACK, 0x8AC5C4C4);
+
+    timeText.y = timeBarBG.y + 1;
+    timeText.setFormat(Paths.font('vcr.ttf'), 36, FlxColor.WHITE, CENTER, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
     timeText.alpha = 0;
-    timeText.borderSize = 2;
+    timeText.borderSize = 3;
     timeText.scrollFactor.set();
     timeText.zIndex = 805;
 
-    timeTextName.y = timeBarBG.y - 8;
-    timeTextName.x = timeBarBG.x + (timeBarBG.width / 2) - 128;
-    timeTextName.setFormat(Paths.font('vcr.ttf'), 32, FlxColor.WHITE, "center", FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
+    timeTextName.y = timeText.y;
+    timeTextName.setFormat(Paths.font('vcr.ttf'), 36, FlxColor.WHITE, CENTER, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
     timeTextName.alpha = 0;
-    timeTextName.borderSize = 2;
+    timeTextName.borderSize = 3;
     timeTextName.scrollFactor.set();
     timeTextName.zIndex = 805;
 
@@ -2045,12 +2062,13 @@ class PlayState extends MusicBeatSubState
 
     if (Preferences.timeBarMode != 4)
     {
+      add(pieBar);
+      add(pieBarBG);
       add(timeBarBG);
       add(timeBar);
+      add(timeText);
+      add(timeTextName);
     }
-
-    add(timeText);
-    add(timeTextName);
 
     // The score text below the health bar.
     scoreText.x = healthBarBG.x + healthBarBG.width - 190;
@@ -2065,6 +2083,8 @@ class PlayState extends MusicBeatSubState
     healthBarBG.cameras = [camHUD];
     timeBar.cameras = [camHUD];
     timeBarBG.cameras = [camHUD];
+    pieBarBG.cameras = [camHUD];
+    pieBar.cameras = [camHUD];
     timeText.cameras = [camHUD];
     timeTextName.cameras = [camHUD];
     scoreText.cameras = [camHUD];
@@ -2076,8 +2096,11 @@ class PlayState extends MusicBeatSubState
         && !ControlsHandler.usingExternalInputDevice)
         || #end Preferences.downscroll;
 
+      final timeBarAllowed:Bool = (Preferences.timeBarMode != 4);
+
       final subtitlesAlignment:SubtitlesAlignment = isDownscroll ? SubtitlesAlignment.SUBTITLES_TOP : SubtitlesAlignment.SUBTITLES_BOTTOM;
-      subtitles = new Subtitles(0, 139, subtitlesAlignment);
+      final subtitlesAdd:Float = timeBarAllowed ? (timeBarBG.height + 45) : 0;
+      subtitles = new Subtitles(0, 139 + subtitlesAdd, subtitlesAlignment);
       subtitles.zIndex = 10000;
       add(subtitles);
 
@@ -2280,8 +2303,8 @@ class PlayState extends MusicBeatSubState
 
     final cutoutSize = FullScreenScaleMode.gameCutoutSize.x / 2.5;
     // Position the player strumline on the right half of the screen
-    playerStrumline.x = (FlxG.width / 2 + Constants.STRUMLINE_X_OFFSET) + (cutoutSize / 2.0); // Classic style
-    // playerStrumline.x = FlxG.width - playerStrumline.width - Constants.STRUMLINE_X_OFFSET; // Centered style
+    // playerStrumline.x = (FlxG.width / 2 + Constants.STRUMLINE_X_OFFSET) + (cutoutSize / 2.0); // Classic style
+    playerStrumline.x = FlxG.width - playerStrumline.width - Constants.STRUMLINE_X_OFFSET; // Centered style
 
     playerStrumline.y = Preferences.downscroll ? FlxG.height - playerStrumline.height - Constants.STRUMLINE_Y_OFFSET - noteStyle.getStrumlineOffsets()[1] : Constants.STRUMLINE_Y_OFFSET;
 
@@ -2671,6 +2694,8 @@ class PlayState extends MusicBeatSubState
       {
         case 1:
           FlxTween.tween(timeTextName, {alpha: 1}, 1, {ease: FlxEase.quartOut});
+        case 3:
+          startNameTimer();
         default:
           FlxTween.tween(timeText, {alpha: 1}, 1, {ease: FlxEase.quartOut});
       }
@@ -2789,6 +2814,7 @@ class PlayState extends MusicBeatSubState
     timeTextName.text = '${currentChart?.songName} - ${currentDifficulty.replace('-', (' ')).toTitleCase()}';
 
     timeText.text = FlxStringUtil.formatTime(secondsTotal);
+    pieBar.amount = Math.min(0.99999, songPercent);
   }
 
   function startNameTimer():Void

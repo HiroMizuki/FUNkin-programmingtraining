@@ -396,7 +396,7 @@ class FreeplayState extends MusicBeatSubState
     songs.push(null);
 
     // programmatically adds the songs via LevelRegistry and SongRegistry
-    for (levelId in LevelRegistry.instance.listSortedLevelIds())
+    for (levelId in LevelRegistry.instance.listSortedLevelIds('full-pack'))
     {
       var level:Null<Level> = LevelRegistry.instance.fetchEntry(levelId);
 

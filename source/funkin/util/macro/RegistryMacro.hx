@@ -166,12 +166,12 @@ class RegistryMacro
           return $a{baseGameEntryIds};
         }
 
-        public function listModdedEntryIds():Array<String>
+        /*public function listModdedEntryIds():Array<String>
         {
           return listEntryIds().filter(function(id:String):Bool {
             return listBaseGameEntryIds().indexOf(id) == -1;
           });
-        }
+        }*/
 
         function getScriptedClassNames()
         {
