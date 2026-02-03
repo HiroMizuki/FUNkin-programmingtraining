@@ -1,0 +1,182 @@
+import flixel.FlxG;
+import flixel.FlxSprite;
+import flixel.math.FlxBasePoint;
+import flixel.tweens.FlxTween;
+import flixel.tweens.FlxEase;
+import flixel.util.FlxTimer;
+import funkin.Conductor;
+import funkin.util.Constants;
+import funkin.graphics.FunkinSprite;
+import funkin.modding.base.ScriptedFunkinSprite;
+import funkin.data.song.SongRegistry;
+import funkin.play.GameOverSubState;
+import funkin.play.PlayState;
+import funkin.play.song.Song;
+import funkin.play.stage.StageProp;
+import funkin.save.Save;
+import funkin.audio.FunkinSound;
+import funkin.play.cutscene.VideoCutscene;
+import funkin.play.cutscene.CutsceneType;
+import funkin.play.PlayStatePlaylist;
+
+class LoFightSong extends Song
+{
+  var hasPlayedCutscene:Bool;
+  var hasPlayedInGameCutscene:Bool;
+  var ambience:FunkinSound;
+  var bgSprite:FunkinSprite;
+
+  public function new()
+  {
+    super('lo-fight');
+
+    hasPlayedCutscene = false;
+    hasPlayedInGameCutscene = false;
+  }
+
+  public override function onCountdownStart(event:CountdownScriptEvent):Void
+  {
+    super.onCountdownStart(event);
+
+    if (!PlayStatePlaylist.isStoryMode)
+    {
+      hasPlayedCutscene = true;
+      hasPlayedInGameCutscene = true;
+    }
+
+    if (!hasPlayedInGameCutscene)
+    {
+      trace('Pausing countdown to play in game cutscene');
+
+      hasPlayedInGameCutscene = true;
+
+      event.cancel(); // CANCEL THE COUNTDOWN!
+
+      PlayState.instance.camHUD.visible = false;
+      introCutscene();
+    }
+  }
+
+  function introCutscene()
+  {
+    PlayState.instance.togglePauseButton();
+    PlayState.instance.isInCutscene = true;
+    PlayState.instance.mayPauseGame = false;
+
+    var bfPos:Array<Float> = [
+      PlayState.instance.currentStage.getBoyfriend().cameraFocusPoint.x,
+      PlayState.instance.currentStage.getBoyfriend().cameraFocusPoint.y
+    ];
+    var gfPos:Array<Float> = [
+      PlayState.instance.currentStage.getGirlfriend().cameraFocusPoint.x,
+      PlayState.instance.currentStage.getGirlfriend().cameraFocusPoint.y
+    ];
+    var whittyPos:Array<Float> = [
+      PlayState.instance.currentStage.getDad().cameraFocusPoint.x,
+      PlayState.instance.currentStage.getDad().cameraFocusPoint.y
+    ];
+
+    var cutsceneDelay:Float = 2;
+
+    ambience = FunkinSound.load(Paths.sound("city", "bonusweek"), true);
+    ambience.volume = 1;
+
+    PlayState.instance.currentStage.getDad().playAnimation('cutscene-start', true);
+
+    var black:FlxSprite = new FunkinSprite(-20, -20).makeSolidColor(FlxG.width * 1.5, FlxG.height * 1.5, 0xFF000000);
+    black.cameras = [PlayState.instance.camCutscene];
+    black.zIndex = 1000000;
+    PlayState.instance.add(black);
+
+    new FlxTimer().start(0.1, function (tmr) {
+      ambience.play();
+      PlayState.instance.tweenCameraToPosition(whittyPos[0] - 200, whittyPos[1] - 220, 0);
+      PlayState.instance.tweenCameraZoom(1.5, 0, true, FlxEase.quadInOut);
+
+      black.alpha -= 0.15;
+
+      if (black.alpha > 0)
+        tmr.reset(0.3);
+      else
+      {
+        PlayState.instance.currentStage.getDad().playAnimation('cutscene', true);
+
+        new FlxTimer().start(1.5, function(tmr) {
+          FunkinSound.playOnce(Paths.sound('rip'), 1.0);
+        });
+
+        new FlxTimer().start(1.8, function(tmr) {
+          FunkinSound.playOnce(Paths.sound('fire'), 1.0);
+        });
+
+        // move camera out to show everything
+        new FlxTimer().start(cutsceneDelay + 4.12, function(tmr) {
+          PlayState.instance.tweenCameraToPosition(gfPos[0] - 100, gfPos[1] - 160, 0);
+          PlayState.instance.tweenCameraZoom(.8, 0, true, FlxEase.quadInOut);
+          PlayState.instance.currentStage.getBoyfriend().playAnimation('singLEFT');
+          FunkinSound.playOnce(Paths.sound('beepboop'), 1.0, function() {
+            PlayState.instance.currentStage.getBoyfriend().dance(true);
+          });
+        });
+
+        new FlxTimer().start(cutsceneDelay + 6.9, function(tmr) {
+          FlxTween.tween(black, {alpha: 1}, .6, {onComplete: (_) -> {
+            PlayState.instance.currentStage.getDad().dance(true);
+          }});
+        });
+
+        new FlxTimer().start(cutsceneDelay + 8, function(tmr) {
+          black.alpha -= 0.15;
+          PlayState.instance.tweenCameraZoom(.9, 0, true, FlxEase.quadInOut);
+
+          if (black.alpha > 0)
+            tmr.reset(0.3);
+          else
+          {
+            startDialogue();
+            PlayState.instance.togglePauseButton(true);
+            hasPlayedInGameCutscene = true;
+          }
+        });
+      }
+    });
+  }
+
+  function startDialogue()
+  {
+    PlayState.instance.disableKeys = false;
+    PlayState.instance.startConversation('lo-fight');
+  }
+
+  public override function onDialogueEnd()
+  {
+    // We may need to wait for the outro to play.
+    PlayState.instance.currentStage.resume();
+    Countdown.performCountdown();
+    PlayState.instance.isInCutscene = false;
+    PlayState.instance.mayPauseGame = true;
+    hasPlayedCutscene = true;
+  }
+
+  /**
+   * Don't replay the cutscene between restarts.
+   */
+  function onSongRetry(event:ScriptEvent)
+  {
+    super.onSongRetry(event);
+
+    hasPlayedCutscene = true;
+    hasPlayedInGameCutscene = true;
+  }
+
+  /**
+   * Replay the cutscene after leaving the song.
+   */
+  function onCreate(event:ScriptEvent):Void
+  {
+    super.onCreate(event);
+
+    hasPlayedCutscene = false;
+    hasPlayedInGameCutscene = false;
+  }
+}

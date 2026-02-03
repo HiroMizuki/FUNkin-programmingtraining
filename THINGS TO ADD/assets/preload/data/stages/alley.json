@@ -1,0 +1,49 @@
+{
+  "props": [
+    {
+      "danceEvery": 0,
+      "zIndex": 10,
+      "position": [-600, -200],
+      "scale": [1, 1],
+      "animType": "sparrow",
+      "name": "alleyBack",
+      "isPixel": false,
+      "assetPath": "whittyBack",
+      "scroll": [0.9, 0.9],
+      "animations": []
+    },
+    {
+      "danceEvery": 0,
+      "zIndex": 20,
+      "position": [-650, 600],
+      "scale": [1.1, 1.1],
+      "animType": "sparrow",
+      "name": "alleyFront",
+      "isPixel": false,
+      "assetPath": "whittyFront",
+      "scroll": [0.9, 0.9],
+      "animations": []
+    }
+  ],
+  "cameraZoom": 1,
+  "version": "1.0.0",
+  "characters": {
+    "bf": {
+      "zIndex": 300,
+      "position": [1350, 885],
+      "cameraOffsets": [-100, -100]
+    },
+    "dad": {
+      "zIndex": 200,
+      "position": [350, 870],
+      "cameraOffsets": [150, -100]
+    },
+    "gf": {
+      "zIndex": 100,
+      "cameraOffsets": [0, 0],
+      "position": [950, 787]
+    }
+  },
+  "name": "Alley",
+  "directory": "bonusweek"
+}

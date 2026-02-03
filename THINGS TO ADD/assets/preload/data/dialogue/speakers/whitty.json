@@ -1,0 +1,22 @@
+{
+  "version": "1.0.0",
+  "name": "Whitty",
+  "assetPath": "whittyPort",
+  "flipX": false,
+  "offsets": [-300, -64],
+  "animations": [
+    {
+      "name": "normal",
+      "prefix": "Whitty Portrait Normal"
+    },
+    {
+      "name": "agitated",
+      "prefix": "Whitty Portrait Agitated"
+    },
+    {
+      "name": "crazy",
+      "prefix": "Whitty Portrait Crazy",
+      "looped": true
+    }
+  ]
+}

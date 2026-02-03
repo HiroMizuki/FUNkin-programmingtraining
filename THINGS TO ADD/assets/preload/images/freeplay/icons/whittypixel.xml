@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TextureAtlas imagePath="whittypixel.png" width="35" height="124">
+  <SubTexture name="idle0001" x="0" y="0"  width="35" height="31" frameX="0" frameY="-12" frameWidth="50" frameHeight="40"/>
+
+  <SubTexture name="confirm0001" x="0" y="0"  width="35" height="31" frameX="0" frameY="-12" frameWidth="50" frameHeight="40"/>
+  <SubTexture name="confirm0002" x="0" y="31"  width="35" height="31" frameX="1" frameY="-14" frameWidth="50" frameHeight="40"/>
+  <SubTexture name="confirm0003" x="0" y="62"  width="35" height="31" frameX="1" frameY="-15" frameWidth="50" frameHeight="40"/>
+  <SubTexture name="confirm0004" x="0" y="93"  width="35" height="31" frameX="1" frameY="-13" frameWidth="50" frameHeight="40"/>
+
+  <SubTexture name="confirm-hold0001" x="0" y="62"  width="35" height="31" frameX="0" frameY="-12" frameWidth="50" frameHeight="40"/>
+</TextureAtlas>

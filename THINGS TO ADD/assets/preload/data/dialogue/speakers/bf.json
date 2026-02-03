@@ -1,0 +1,18 @@
+{
+  "version": "1.0.0",
+  "name": "Boyfriend (Whitty)",
+  "assetPath": "boyfriendPort",
+  "flipX": false,
+  "offsets": [370, -64],
+  "animations": [
+    {
+      "name": "talkEnter",
+      "prefix": "BF portrait enter instance 1",
+      "frameRate": 12
+    },
+    {
+      "name": "talk",
+      "prefix": "BF portrait enter instance 1"
+    }
+  ]
+}
